@@ -9,7 +9,7 @@ The patch changes the client metadata submitted during Apple sign-in, identifies
 * [SideSign](https://github.com/SideStore/SideSign/tree/1329dacc25dd49aeb37523c4befe3f1e9ca2cce8) at 1329dac in place of its parent 752d1ef, [three changed files](https://github.com/SideStore/SideSign/pull/17/files)
 * [minimuxer](https://github.com/SideStore/minimuxer/tree/f7799c48a95a09ec4c94a8df58b0a55e0d8bb2bb) at f7799c4 and the package revisions in SideStore's Package.resolved
 
-Use a fresh checkout on macOS with Xcode 27.2, Homebrew, Git and Python 3.9 or later. Run `bash build.sh`. The script uses the upstream Release make targets and ldid for placeholder entitlements. It does not use a personal signing identity or provisioning profile. The app keeps the standalone SideStore bundle ID and may replace an existing installation when signed and installed.
+Use a fresh checkout on macOS with Xcode 26.6 or 27.2, Homebrew, Git and Python 3.9 or later. Run `bash build.sh`. The script uses the upstream Release make targets and ldid for placeholder entitlements. It does not use a personal signing identity or provisioning profile. The app keeps the standalone SideStore bundle ID and may replace an existing installation when signed and installed.
 
 ## Check the download
 
