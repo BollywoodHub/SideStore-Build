@@ -1,0 +1,57 @@
+name: Publish verified PR17 test package once
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-pr17.yml]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'BollywoodHub/SideStore-Build' && github.event.before == 'd801406c586f0eed18014d9c1df4d86a23904503'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Fetch and verify the exact files from the completed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 52987404779 --repo "$GITHUB_REPOSITORY" --name SideStore-PR17 --dir verified
+          gh run download 52987404779 --repo "$GITHUB_REPOSITORY" --name SideStore-PR17-source --dir source
+          mkdir files
+          cp verified/SideStore-PR17.ipa verified/SideSign-17.patch verified/LICENSE source/SideStore-source.tar.gz files/
+          cd files
+          cat >SHA256SUMS <<'SUMS'
+          e2e8eb649a5e25eee0a9338f57c04f283718f140de6b2c50cc749106f379b34f  SideStore-PR17.ipa
+          f718a0ee8cf7b2baf561925496d2928625a4633ae144d1a3eaea470a44b6ce6e  SideStore-source.tar.gz
+          b1721b2361576a9539d7b3317503eada40065336ea099f836a8f23429bd591f3  SideSign-17.patch
+          8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef  LICENSE
+          SUMS
+          sha256sum --strict -c SHA256SUMS
+      - name: Release only the verified assets at the original build commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat >notes.md <<'NOTES'
+          **[Download SideStore-PR17.ipa](https://github.com/BollywoodHub/SideStore-Build/releases/download/v0.7.0-pr17/SideStore-PR17.ipa)** · iPhone and iPad · iOS 15+ · standalone SideStore
+
+          Independent test build `0.7.0-pr.17+1329dac` with [SideSign PR #17](https://github.com/SideStore/SideSign/pull/17) for Apple sign-in error `-20970`. The patch uses Xcode client metadata and a fallback serial value. This build still requires signing with your own Apple account.
+
+          Import the IPA in [iLoader](https://github.com/nab138/iloader/releases). It uses the standalone SideStore bundle identifier and may replace that installation. The [build checks](https://github.com/BollywoodHub/SideStore-Build/actions/runs/52987404779) passed. Installation on a device and Apple sign-in have not been tested for this build.
+
+          SHA-256 of the IPA is `e2e8eb649a5e25eee0a9338f57c04f283718f140de6b2c50cc749106f379b34f`.
+
+          The matching source with submodules is in **SideStore-source.tar.gz**. The build scripts are in [this tag](https://github.com/BollywoodHub/SideStore-Build/tree/v0.7.0-pr17). Distributed under the GNU AGPL v3 with upstream notices and third-party licenses preserved.
+          NOTES
+          gh release create v0.7.0-pr17 --repo "$GITHUB_REPOSITORY" \
+            --target d801406c586f0eed18014d9c1df4d86a23904503 --prerelease --latest=false \
+            --title "SideStore 0.7.0 PR17 · Unofficial sign-in fix" --notes-file notes.md \
+            files/SideStore-PR17.ipa files/SideStore-source.tar.gz files/SideSign-17.patch files/LICENSE files/SHA256SUMS
