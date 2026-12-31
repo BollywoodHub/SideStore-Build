@@ -8,17 +8,25 @@ on:
       - verify.py
       - .github/workflows/build.yml
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Standard macOS runner
+        type: choice
+        options:
+          - macos-26-intel
+          - xcode-27
+        default: macos-26-intel
 
 permissions:
   contents: read
 
 concurrency:
   group: sidestore-pr17
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   ios:
-    runs-on: xcode-27
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'xcode-27' && 'xcode-27' || 'macos-26-intel' }}
     timeout-minutes: 40
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
